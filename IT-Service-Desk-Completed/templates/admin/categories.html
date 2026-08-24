@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Admin - Categories{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Ticket Categories</h1>
+      <p class="page-subtitle">Create and manage categories used for IT support tickets.</p>
+    </div>
+  </div>
+
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+  <section class="admin-card category-create-card">
+    <h2>Create Category</h2>
+    <form method="POST" action="{{ url_for('frontend.admin_create_category') }}" class="category-create-form">
+      <div class="form-group">
+        <label for="category-name">Category Name</label>
+        <input id="category-name" name="name" placeholder="e.g. Hardware" maxlength="80" required>
+      </div>
+
+      <div class="form-group">
+        <label for="category-description">Description</label>
+        <textarea id="category-description" name="description" rows="3"
+                  placeholder="Brief description of the category" maxlength="255"></textarea>
+      </div>
+
+      <button type="submit">Create Category</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    <div class="section-heading">
+      <div>
+        <h2>Existing Categories</h2>
+        <p class="page-subtitle">Update the name/description or activate/deactivate a category.</p>
+      </div>
+    </div>
+
+    {% if categories %}
+      {% for category in categories %}
+        <form id="edit-category-{{ category.id }}" method="POST"
+              action="{{ url_for('frontend.admin_edit_category', category_id=category.id) }}"></form>
+      {% endfor %}
+
+      <div class="table-wrap">
+        <table class="category-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Update</th>
+              <th>Availability</th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for category in categories %}
+            <tr>
+              <td>{{ category.id }}</td>
+              <td>
+                <input class="category-input" form="edit-category-{{ category.id }}"
+                       name="name" value="{{ category.name }}" maxlength="80" required>
+              </td>
+              <td>
+                <textarea class="category-input category-description"
+                          form="edit-category-{{ category.id }}"
+                          name="description" maxlength="255">{{ category.description or "" }}</textarea>
+              </td>
+              <td>
+                <span class="status-badge {{ 'status-active' if category.is_active else 'status-inactive' }}">
+                  {{ "Active" if category.is_active else "Inactive" }}
+                </span>
+              </td>
+              <td>
+                <button form="edit-category-{{ category.id }}" type="submit">Save</button>
+              </td>
+              <td>
+                <form method="POST"
+                      action="{{ url_for('frontend.admin_toggle_category', category_id=category.id) }}"
+                      class="inline-form">
+                  <input type="hidden" name="is_active"
+                         value="{{ 'false' if category.is_active else 'true' }}">
+                  <button type="submit" class="secondary-button">
+                    {{ "Deactivate" if category.is_active else "Activate" }}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>No categories found.</p>
+    {% endif %}
+  </section>
+
+  <a href="{{ url_for('frontend.admin_dashboard') }}">← Back to Dashboard</a>
+</div>
+{% endblock %}

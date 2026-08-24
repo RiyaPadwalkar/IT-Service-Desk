@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Manage Tickets{% endblock %}
+{% block content %}
+<div class="container">
+<h1>Manage Tickets</h1>
+<p>Search, filter, view and assign IT service desk tickets.</p>
+
+<form method="GET" class="filter-form">
+  <input name="search" value="{{ filters.search or '' }}" placeholder="Search ticket number, title or description">
+  <select name="status">
+    <option value="">All Statuses</option>
+    {% for value in ["open","assigned","in_progress","resolved","closed"] %}
+      <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ value.replace("_"," ").title() }}</option>
+    {% endfor %}
+  </select>
+  <select name="priority">
+    <option value="">All Priorities</option>
+    {% for value in ["low","medium","high","critical"] %}
+      <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ value.title() }}</option>
+    {% endfor %}
+  </select>
+  <select name="category_id">
+    <option value="">All Categories</option>
+    {% for category in categories %}
+      <option value="{{ category.id }}" {% if filters.category_id == category.id %}selected{% endif %}>{{ category.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Apply Filters</button>
+  <a class="btn" href="{{ url_for('frontend.admin_tickets') }}">Clear</a>
+</form>
+
+{% if tickets %}
+<table>
+<thead><tr><th>Ticket No.</th><th>Title</th><th>Status</th><th>Priority</th><th>Assigned To</th><th>Action</th></tr></thead>
+<tbody>
+{% for ticket in tickets %}
+<tr>
+<td>{{ ticket.ticket_number }}</td>
+<td>{{ ticket.title }}</td>
+<td>{{ ticket.status }}</td>
+<td>{{ ticket.priority }}</td>
+<td>{{ ticket.assignee.name if ticket.assignee else "Unassigned" }}</td>
+<td><a href="{{ url_for('frontend.admin_ticket_details', ticket_id=ticket.id) }}">View Ticket</a></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}<p>No tickets found for the selected filters.</p>{% endif %}
+
+<div class="pagination">
+  {% if page > 1 %}
+    <a href="{{ url_for('frontend.admin_tickets', page=page-1, per_page=per_page, search=filters.search, status=filters.status, priority=filters.priority, category_id=filters.category_id) }}">← Previous</a>
+  {% endif %}
+  <span>Page {{ page }} of {{ total_pages or 1 }}</span>
+  {% if page < total_pages %}
+    <a href="{{ url_for('frontend.admin_tickets', page=page+1, per_page=per_page, search=filters.search, status=filters.status, priority=filters.priority, category_id=filters.category_id) }}">Next →</a>
+  {% endif %}
+</div>
+<a href="{{ url_for('frontend.admin_dashboard') }}">← Back to Admin Dashboard</a>
+</div>
+{% endblock %}

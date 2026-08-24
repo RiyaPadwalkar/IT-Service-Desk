@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Login - IT Service Desk{% endblock %}
+
+{% block content %}
+<div class="card login-card">
+    <h2>IT Service Desk Login</h2>
+
+    {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('frontend.login') }}">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p>New employee? <a href="{{ url_for('frontend.register_page') }}">Register here</a>.</p>
+</div>
+{% endblock %}

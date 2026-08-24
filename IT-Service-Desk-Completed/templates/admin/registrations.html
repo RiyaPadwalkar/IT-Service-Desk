@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Pending Employee Registrations{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Pending Employee Registrations</h1>
+      <p class="page-subtitle">Review employee access requests before allowing login.</p>
+    </div>
+  </div>
+
+  {% if registrations %}
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Email</th><th>Requested At</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+        {% for user in registrations %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.created_at }}</td>
+            <td>
+              <div class="action-row">
+                <form method="POST" action="{{ url_for('frontend.admin_approve_registration', user_id=user.id) }}">
+                  <button type="submit">Approve</button>
+                </form>
+                <form method="POST" action="{{ url_for('frontend.admin_reject_registration', user_id=user.id) }}">
+                  <button type="submit" class="secondary-button">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No pending employee registrations.</p>
+  {% endif %}
+
+  <br>
+  <a href="{{ url_for('frontend.admin_dashboard') }}">← Back to Admin Dashboard</a>
+</div>
+{% endblock %}

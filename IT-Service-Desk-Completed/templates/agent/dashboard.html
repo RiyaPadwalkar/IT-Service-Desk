@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Agent Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+<h1>Agent Dashboard</h1><p>View and work only on tickets assigned to you.</p>
+{% if tickets %}
+<table><thead><tr><th>Ticket Number</th><th>Title</th><th>Priority</th><th>Status</th><th>SLA</th><th>Action</th></tr></thead>
+<tbody>{% for ticket in tickets %}<tr>
+<td>{{ ticket.ticket_number }}</td><td>{{ ticket.title }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.status }}</td><td>{{ ticket.get_sla_status().replace("_"," ").title() }}</td>
+<td><a href="{{ url_for('frontend.agent_ticket_details', ticket_id=ticket.id) }}">View Ticket</a></td>
+</tr>{% endfor %}</tbody></table>
+<div class="pagination">
+{% if page > 1 %}<a href="{{ url_for('frontend.agent_dashboard', page=page-1, per_page=per_page) }}">← Previous</a>{% endif %}
+<span>Page {{ page }} of {{ total_pages or 1 }}</span>
+{% if page < total_pages %}<a href="{{ url_for('frontend.agent_dashboard', page=page+1, per_page=per_page) }}">Next →</a>{% endif %}
+</div>
+{% else %}<p>No tickets are currently assigned to you.</p>{% endif %}
+</div>
+{% endblock %}

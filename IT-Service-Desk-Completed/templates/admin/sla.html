@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Admin - SLA Rules{% endblock %}
+{% block content %}
+<div class="container">
+<h1>SLA Rules</h1>
+<h2>Create SLA Rule</h2>
+<form method="POST" action="{{ url_for('frontend.admin_create_sla') }}">
+<select name="priority" required><option value="">Priority</option><option value="low">low</option><option value="medium">medium</option><option value="high">high</option><option value="critical">critical</option></select>
+<input type="number" name="response_hours" min="1" placeholder="Response hours" required>
+<input type="number" name="resolution_hours" min="1" placeholder="Resolution hours" required>
+<button type="submit">Create SLA</button>
+</form>
+<hr>
+{% for rule in rules %}<form id="edit-sla-{{ rule.id }}" method="POST" action="{{ url_for('frontend.admin_edit_sla', rule_id=rule.id) }}"></form>{% endfor %}
+<table><thead><tr><th>ID</th><th>Priority</th><th>Response</th><th>Resolution</th><th>Status</th><th>Update</th><th>Toggle</th></tr></thead>
+<tbody>
+{% for rule in rules %}
+<tr>
+<td>{{ rule.id }}</td><td>{{ rule.priority }}</td>
+<td><input form="edit-sla-{{ rule.id }}" type="number" name="response_hours" value="{{ rule.response_hours }}" min="1" required></td>
+<td><input form="edit-sla-{{ rule.id }}" type="number" name="resolution_hours" value="{{ rule.resolution_hours }}" min="1" required></td>
+<td>{{ "Active" if rule.is_active else "Inactive" }}</td>
+<td><button form="edit-sla-{{ rule.id }}" type="submit">Save</button></td>
+<td>
+<form method="POST" action="{{ url_for('frontend.admin_toggle_sla', rule_id=rule.id) }}">
+<input type="hidden" name="is_active" value="{{ 'false' if rule.is_active else 'true' }}">
+<button type="submit">{{ "Deactivate" if rule.is_active else "Activate" }}</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody></table>
+<br><a href="{{ url_for('frontend.admin_dashboard') }}">← Back to Dashboard</a>
+</div>
+{% endblock %}

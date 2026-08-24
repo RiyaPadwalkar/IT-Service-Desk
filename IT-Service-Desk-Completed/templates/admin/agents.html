@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Admin - Agents{% endblock %}
+{% block content %}
+<div class="container">
+<h1>Support Agents</h1>
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+<h2>Create Agent</h2>
+<form method="POST" action="{{ url_for('frontend.admin_create_agent') }}">
+<input name="name" placeholder="Agent name" required>
+<input type="email" name="email" placeholder="agent@example.com" required>
+<input type="password" name="password" placeholder="Initial password" required>
+<button type="submit">Create Agent</button>
+</form>
+<hr><h2>Registered Agents</h2>
+{% for agent in agents %}<form id="edit-agent-{{ agent.id }}" method="POST" action="{{ url_for('frontend.admin_edit_agent', agent_id=agent.id) }}"></form>{% endfor %}
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Status</th><th>Update</th><th>Activate/Deactivate</th></tr></thead>
+<tbody>
+{% for agent in agents %}
+<tr>
+<td>{{ agent.id }}</td>
+<td><input form="edit-agent-{{ agent.id }}" name="name" value="{{ agent.name }}" required></td>
+<td><input form="edit-agent-{{ agent.id }}" type="email" name="email" value="{{ agent.email }}" required></td>
+<td>{{ "Active" if agent.is_active else "Inactive" }}</td>
+<td><button form="edit-agent-{{ agent.id }}" type="submit">Save</button></td>
+<td>
+<form method="POST" action="{{ url_for('frontend.admin_toggle_agent', agent_id=agent.id) }}">
+<input type="hidden" name="is_active" value="{{ 'false' if agent.is_active else 'true' }}">
+<button type="submit">{{ "Deactivate" if agent.is_active else "Activate" }}</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody></table>
+<br><a href="{{ url_for('frontend.admin_dashboard') }}">← Back to Dashboard</a>
+</div>
+{% endblock %}

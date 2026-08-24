@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Agent - Ticket Details{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Ticket Details</h1>
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  <div class="ticket-card">
+    <p><strong>Ticket Number:</strong> {{ ticket.ticket_number }}</p>
+    <p><strong>Title:</strong> {{ ticket.title }}</p>
+    <p><strong>Description:</strong> {{ ticket.description }}</p>
+    <p><strong>Category:</strong> {{ ticket.category.name if ticket.category else "N/A" }}</p>
+    <p><strong>Priority:</strong> {{ ticket.priority }}</p>
+    <p><strong>Severity:</strong> {{ ticket.severity }}</p>
+    <p><strong>Status:</strong> {{ ticket.status }}</p>
+    <p><strong>Created At:</strong> {{ ticket.created_at }}</p>
+    <p><strong>Due At:</strong> {{ ticket.due_at }}</p>
+    <p><strong>SLA Status:</strong> {{ ticket.get_sla_status().replace("_", " ").title() }}</p>
+    <p><strong>Assigned Agent:</strong> {{ ticket.assignee.name if ticket.assignee else "Unassigned" }}</p>
+  </div>
+
+  <hr>
+  <h2>Status</h2>
+  {% if ticket.status == "assigned" %}
+    <form method="POST" action="{{ url_for('frontend.agent_update_status', ticket_id=ticket.id) }}">
+      <input type="hidden" name="status" value="in_progress">
+      <button type="submit">Start Work</button>
+    </form>
+  {% elif ticket.status == "in_progress" %}
+    <form method="POST" action="{{ url_for('frontend.agent_update_status', ticket_id=ticket.id) }}">
+      <input type="hidden" name="status" value="resolved">
+      <button type="submit">Mark as Resolved</button>
+    </form>
+  {% elif ticket.status == "resolved" %}
+    <p>This ticket is resolved. The next workflow step is closure.</p>
+    <form method="POST" action="{{ url_for('frontend.agent_update_status', ticket_id=ticket.id) }}">
+      <input type="hidden" name="status" value="closed">
+      <button type="submit">Close Ticket</button>
+    </form>
+  {% elif ticket.status == "closed" %}
+    <p>This ticket is closed.</p>
+  {% else %}
+    <p>No agent status action is available for this state.</p>
+  {% endif %}
+
+  <hr>
+  <h2>Add Comment</h2>
+  <form method="POST" action="{{ url_for('frontend.agent_add_comment', ticket_id=ticket.id) }}">
+    <textarea name="comment" rows="5" placeholder="Enter your comment..." required></textarea>
+    <button type="submit">Add Comment</button>
+  </form>
+
+  <hr>
+  <h2>Comments</h2>
+  {% if comments %}
+    {% for comment in comments %}
+      <div class="comment-card"><p><strong>User ID:</strong> {{ comment.user_id }}</p><p>{{ comment.comment }}</p><small>{{ comment.created_at }}</small></div>
+    {% endfor %}
+  {% else %}<p>No comments yet.</p>{% endif %}
+
+  <hr id="attachments">
+  <h2>Attachments</h2>
+  <form method="POST" enctype="multipart/form-data"
+        action="{{ url_for('frontend.agent_upload_attachment', ticket_id=ticket.id) }}">
+    <input type="file" name="file" required>
+    <button type="submit">Upload Attachment</button>
+    <small>Maximum 5 MB.</small>
+  </form>
+  {% if attachments %}
+  <table>
+    <thead><tr><th>Filename</th><th>Type</th><th>Size</th><th>Uploaded</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for attachment in attachments %}
+      <tr>
+        <td>{{ attachment.original_filename }}</td>
+        <td>{{ attachment.content_type or "Unknown" }}</td>
+        <td>{{ "%.2f"|format(attachment.file_size / 1024) }} KB</td>
+        <td>{{ attachment.created_at }}</td>
+        <td><a href="{{ url_for('frontend.download_attachment', ticket_id=ticket.id, attachment_id=attachment.id) }}">Download</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>No attachments yet.</p>{% endif %}
+
+  <hr>
+  <h2>Ticket History</h2>
+  {% if history %}
+    {% for item in history %}
+      <div class="history-item">
+  <p><strong>Action:</strong> {{ item.action }}</p>
+  <p><strong>Old Value:</strong>
+    {% if item.old_value is not none %}{{ item.old_value }}
+    {% elif item.action == "ticket_created" %}Not applicable — ticket created
+    {% else %}Not applicable{% endif %}
+  </p>
+  <p><strong>New Value:</strong> {{ item.new_value if item.new_value is not none else "Not applicable" }}</p>
+  <small>{{ item.created_at }}</small>
+</div>
+    {% endfor %}
+  {% else %}<p>No history available.</p>{% endif %}
+
+  <br><a href="{{ url_for('frontend.agent_dashboard') }}">← Back to Agent Dashboard</a>
+</div>
+{% endblock %}

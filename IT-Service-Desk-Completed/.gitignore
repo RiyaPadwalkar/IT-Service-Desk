@@ -1,0 +1,10 @@
+.env
+myenv/
+__pycache__/
+.pytest_cache/
+*.pyc
+uploads/*
+!uploads/.gitkeep
+
+# Application logs
+logs/

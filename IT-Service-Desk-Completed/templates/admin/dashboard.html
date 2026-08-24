@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+<h1>Admin Dashboard</h1>
+<p>IT Service Desk Administration</p>
+<div class="admin-menu">
+<div class="admin-card"><h2>Support Agents</h2><p>View and manage agents.</p><a href="{{ url_for('frontend.admin_agents') }}">Manage Agents</a></div>
+<div class="admin-card"><h2>Employee Registrations</h2><p>Approve or reject pending employee access requests.</p><a href="{{ url_for('frontend.admin_registrations') }}">Review Registrations</a></div>
+<div class="admin-card"><h2>Categories</h2><p>View and manage categories.</p><a href="{{ url_for('frontend.admin_categories') }}">Manage Categories</a></div>
+<div class="admin-card"><h2>SLA Rules</h2><p>View and manage SLA rules.</p><a href="{{ url_for('frontend.admin_sla') }}">Manage SLA</a></div>
+<div class="admin-card"><h2>Reports</h2><p>Ticket, SLA, overdue and workload reports.</p><a href="{{ url_for('frontend.admin_reports') }}">View Reports</a></div>
+<div class="admin-card"><h2>Tickets</h2><p>Search, filter and assign tickets.</p><a href="{{ url_for('frontend.admin_tickets') }}">Manage Tickets</a></div>
+</div>
+
+<section class="dashboard-stats">
+<h2>Ticket Overview</h2>
+<div class="stats-grid">
+<div class="stat-card"><h3>Total Tickets</h3><p>{{ statistics.total_tickets }}</p></div>
+<div class="stat-card"><h3>Open Tickets</h3><p>{{ statistics.open_tickets }}</p></div>
+<div class="stat-card"><h3>Assigned Tickets</h3><p>{{ statistics.assigned_tickets }}</p></div>
+<div class="stat-card"><h3>Resolved Tickets</h3><p>{{ statistics.resolved_tickets }}</p></div>
+<div class="stat-card"><h3>Closed Tickets</h3><p>{{ statistics.closed_tickets }}</p></div>
+<div class="stat-card"><h3>Overdue Tickets</h3><p>{{ statistics.overdue_tickets }}</p></div>
+</div></section>
+
+<section class="card">
+<h2>Overdue Ticket Escalation</h2>
+<p>Escalate tickets that have passed their SLA due time and are still unresolved.
+Tickets already at escalation level 1 or higher are skipped.</p>
+<form method="POST" action="{{ url_for('frontend.admin_escalate_overdue') }}">
+  <button type="submit">Escalate Overdue Tickets</button>
+</form>
+</section>
+</div>
+{% endblock %}

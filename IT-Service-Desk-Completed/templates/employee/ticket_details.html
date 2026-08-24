@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Ticket Details{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Ticket Details</h1>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <div class="ticket-card">
+    <p><strong>Ticket Number:</strong> {{ ticket.ticket_number }}</p>
+    <p><strong>Title:</strong> {{ ticket.title }}</p>
+    <p><strong>Description:</strong> {{ ticket.description }}</p>
+    <p><strong>Category:</strong> {{ ticket.category.name if ticket.category else "N/A" }}</p>
+    <p><strong>Status:</strong> {{ ticket.status }}</p>
+    <p><strong>Priority:</strong> {{ ticket.priority }}</p>
+    <p><strong>Severity:</strong> {{ ticket.severity }}</p>
+    <p><strong>Created At:</strong> {{ ticket.created_at }}</p>
+    <p><strong>Due At:</strong> {{ ticket.due_at }}</p>
+    <p><strong>SLA Status:</strong> {{ ticket.get_sla_status().replace("_", " ").title() }}</p>
+    <p><strong>Assigned To:</strong> {{ ticket.assignee.name if ticket.assignee else "Unassigned" }}</p>
+  </div>
+
+  <hr>
+  <h2>Add Comment</h2>
+  <form method="POST" action="{{ url_for('frontend.employee_add_comment', ticket_id=ticket.id) }}">
+    <textarea name="comment" rows="5" placeholder="Enter your comment..." required></textarea>
+    <button type="submit">Add Comment</button>
+  </form>
+
+  <hr>
+  <h2>Comments</h2>
+  {% if comments %}
+    {% for comment in comments %}
+      <div class="comment-card">
+        <p><strong>User ID:</strong> {{ comment.user_id }}</p>
+        <p>{{ comment.comment }}</p>
+        <small>{{ comment.created_at }}</small>
+      </div>
+    {% endfor %}
+  {% else %}<p>No comments yet.</p>{% endif %}
+
+  <hr id="attachments">
+  <h2>Attachments</h2>
+  <form method="POST" enctype="multipart/form-data"
+        action="{{ url_for('frontend.employee_upload_attachment', ticket_id=ticket.id) }}">
+    <label for="file">Choose file</label>
+    <input id="file" type="file" name="file" required>
+    <button type="submit">Upload Attachment</button>
+    <small>Allowed: PDF, images, TXT, LOG, CSV, DOC/DOCX, XLS/XLSX. Maximum 5 MB.</small>
+  </form>
+
+  {% if attachments %}
+  <table>
+    <thead><tr><th>Filename</th><th>Type</th><th>Size</th><th>Uploaded</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for attachment in attachments %}
+      <tr>
+        <td>{{ attachment.original_filename }}</td>
+        <td>{{ attachment.content_type or "Unknown" }}</td>
+        <td>{{ "%.2f"|format(attachment.file_size / 1024) }} KB</td>
+        <td>{{ attachment.created_at }}</td>
+        <td><a href="{{ url_for('frontend.download_attachment', ticket_id=ticket.id, attachment_id=attachment.id) }}">Download</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>No attachments yet.</p>{% endif %}
+
+  <hr id="feedback">
+  <h2>Employee Feedback</h2>
+  {% if ticket.status == "closed" %}
+    {% if feedback %}
+      <div class="message">Feedback already submitted: {{ feedback.rating }}/5{% if feedback.comment %} — {{ feedback.comment }}{% endif %}</div>
+    {% else %}
+      <form method="POST" action="{{ url_for('frontend.employee_submit_feedback', ticket_id=ticket.id) }}">
+        <label for="rating">Rating (1–5)</label>
+        <select id="rating" name="rating" required>
+          <option value="">Select rating</option>
+          {% for value in range(1, 6) %}<option value="{{ value }}">{{ value }}</option>{% endfor %}
+        </select>
+        <label for="feedback_comment">Comment</label>
+        <textarea id="feedback_comment" name="feedback_comment" rows="4" maxlength="500"></textarea>
+        <button type="submit">Submit Feedback</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p>Feedback becomes available after this ticket is closed.</p>
+  {% endif %}
+
+  <hr>
+  <h2>Ticket History</h2>
+  {% if history %}
+    {% for item in history %}
+      <div class="history-item">
+        <p><strong>Action:</strong> {{ item.action }}</p>
+        <p><strong>Old Value:</strong>
+          {% if item.old_value is not none %}
+            {{ item.old_value }}
+          {% elif item.action == "ticket_created" %}
+            Not applicable — ticket created
+          {% else %}
+            Not applicable
+          {% endif %}
+        </p>
+        <p><strong>New Value:</strong> {{ item.new_value if item.new_value is not none else "Not applicable" }}</p>
+        <small>{{ item.created_at }}</small>
+      </div>
+    {% endfor %}
+  {% else %}<p>No history available.</p>{% endif %}
+
+  <br><a href="{{ url_for('frontend.employee_dashboard') }}">← Back to Dashboard</a>
+</div>
+{% endblock %}

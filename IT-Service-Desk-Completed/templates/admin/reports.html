@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Admin - Reports{% endblock %}
+{% block content %}
+<div class="container">
+<h1>Admin Reports</h1>
+
+<section class="card">
+<h2>Ticket Statistics</h2>
+<p><strong>Total:</strong> {{ ticket_report.total_tickets }}</p>
+<h3>By Status</h3>
+<table><tr><th>Status</th><th>Count</th></tr>
+{% for status, count in ticket_report.status_counts.items() %}<tr><td>{{ status.replace("_"," ").title() }}</td><td>{{ count }}</td></tr>{% endfor %}
+</table>
+<h3>By Priority</h3>
+<table><tr><th>Priority</th><th>Count</th></tr>
+{% for priority, count in ticket_report.priority_counts.items() %}<tr><td>{{ priority.title() }}</td><td>{{ count }}</td></tr>{% endfor %}
+</table>
+<h3>By Category</h3>
+<table><tr><th>Category</th><th>Count</th></tr>
+{% for category, count in ticket_report.category_counts.items() %}<tr><td>{{ category }}</td><td>{{ count }}</td></tr>{% endfor %}
+</table>
+</section>
+
+<section class="card">
+<h2>SLA Report</h2>
+<table>
+<tr><th>Total Tickets</th><td>{{ sla_report.total_tickets }}</td></tr>
+<tr><th>Overdue Tickets</th><td>{{ sla_report.overdue_tickets }}</td></tr>
+<tr><th>Completed Tickets</th><td>{{ sla_report.completed_tickets }}</td></tr>
+<tr><th>Within SLA</th><td>{{ sla_report.within_sla }}</td></tr>
+<tr><th>SLA Compliance</th><td>{{ sla_report.sla_compliance_percentage }}%</td></tr>
+</table>
+</section>
+
+<section class="card">
+<h2>Overdue Tickets</h2>
+{% if overdue_report %}
+<table><tr><th>Ticket</th><th>Title</th><th>Priority</th><th>Due</th><th>Escalation</th></tr>
+{% for ticket in overdue_report %}<tr><td>{{ ticket.ticket_number }}</td><td>{{ ticket.title }}</td><td>{{ ticket.priority }}</td><td>{{ ticket.due_at }}</td><td>{{ ticket.escalation_level }}</td></tr>{% endfor %}
+</table>
+{% else %}<p>No overdue tickets.</p>{% endif %}
+</section>
+
+<section class="card">
+<h2>Agent Workload</h2>
+{% if agent_report %}
+<table><tr><th>Agent</th><th>Assigned Tickets</th></tr>
+{% for agent in agent_report %}<tr><td>{{ agent.agent_name }}</td><td>{{ agent.ticket_count }}</td></tr>{% endfor %}
+</table>
+{% else %}<p>No active assigned tickets.</p>{% endif %}
+</section>
+
+<a href="{{ url_for('frontend.admin_dashboard') }}">← Back to Dashboard</a>
+</div>
+{% endblock %}

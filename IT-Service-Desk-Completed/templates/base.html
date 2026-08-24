@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}IT Service Desk{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="navbar">
+  <div class="brand">IT Service Desk</div>
+  <nav>
+    <a href="/">Home</a>
+    {% if auth_user %}
+      <a href="{{ url_for('frontend.dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('frontend.logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('frontend.login_page') }}">Login</a>
+      <a href="{{ url_for('frontend.register_page') }}">Register</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% if request.args.get('message') %}
+    <div class="message">{{ request.args.get('message') }}</div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer><p>IT Service Desk</p></footer>
+</body>
+</html>
